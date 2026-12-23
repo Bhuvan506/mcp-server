@@ -418,7 +418,8 @@ export const appsecToolset: ToolsetDefinition = {
       displayName: "AppSec Security Event & Explorer",
       description:
         "Security event explorer for DOMAIN_EVENT (security events & APIs under threat), " +
-        "PROTECTION_SPAN (threat requests), APPLICATION_ASSET (AI asset distribution), and SPAN (AI/GenAI traffic).",
+        "DETECTION_EVENT (fraud detections), PROTECTION_SPAN (threat requests), " +
+        "APPLICATION_ASSET (AI asset distribution), and SPAN (AI/GenAI traffic).",
       toolset: "appsec",
       scope: "account",
       identifierFields: ["event_id"],
@@ -427,7 +428,7 @@ export const appsecToolset: ToolsetDefinition = {
         {
           name: "scope",
           description: "Explorer scope (default: DOMAIN_EVENT)",
-          enum: ["DOMAIN_EVENT", "PROTECTION_SPAN", "APPLICATION_ASSET", "SPAN"],
+          enum: ["DOMAIN_EVENT", "DETECTION_EVENT", "PROTECTION_SPAN", "APPLICATION_ASSET", "SPAN"],
         },
         {
           name: "mode",
@@ -450,7 +451,7 @@ export const appsecToolset: ToolsetDefinition = {
           bodyBuilder: buildExploreListBody,
           responseExtractor: appsecExploreListExtract,
           operationPolicy: { risk: "read", retryPolicy: "safe" },
-          description: "Explore security events, APIs under threat, AI asset distributions, or GenAI traffic spans",
+          description: "Explore security events, fraud detections, APIs under threat, AI asset distributions, or GenAI traffic spans",
         },
       },
     },

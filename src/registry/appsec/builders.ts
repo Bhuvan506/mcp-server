@@ -767,17 +767,28 @@ export function buildExploreListBody(input: Record<string, unknown>, config: Pat
   if (typeof input.environment === "string" && input.environment.trim() !== "") {
     filters.push(attrFilter("environment", "IN", splitCsvOrArray(input.environment)));
   }
-  if (typeof input.service_name === "string" && input.service_name.trim() !== "") {
-    filters.push(attrFilter("serviceName", "IN", splitCsvOrArray(input.service_name)));
+  if (scope === "DETECTION_EVENT") {
+    for (const unsupported of ["service_name", "actor_id", "ip_address"]) {
+      if (typeof input[unsupported] === "string" && input[unsupported].trim() !== "") {
+        throw new Error(`${unsupported} is not supported for DETECTION_EVENT scope`);
+      }
+    }
+  } else {
+    if (typeof input.service_name === "string" && input.service_name.trim() !== "") {
+      filters.push(attrFilter("serviceName", "IN", splitCsvOrArray(input.service_name)));
+    }
+    if (typeof input.actor_id === "string" && input.actor_id.trim() !== "") {
+      filters.push(attrFilter("actorId", "IN", splitCsvOrArray(input.actor_id)));
+    }
+    if (typeof input.ip_address === "string" && input.ip_address.trim() !== "") {
+      filters.push(attrFilter("ipAddress", "IN", splitCsvOrArray(input.ip_address)));
+    }
   }
   if (typeof input.api_id === "string" && input.api_id.trim() !== "") {
     filters.push(attrFilter("apiId", "IN", splitCsvOrArray(input.api_id)));
-  }
-  if (typeof input.actor_id === "string" && input.actor_id.trim() !== "") {
-    filters.push(attrFilter("actorId", "IN", splitCsvOrArray(input.actor_id)));
-  }
-  if (typeof input.ip_address === "string" && input.ip_address.trim() !== "") {
-    filters.push(attrFilter("ipAddress", "IN", splitCsvOrArray(input.ip_address)));
+    if (scope === "DETECTION_EVENT") {
+      filters.push(attrFilter("endpointType", "EQUALS", "API"));
+    }
   }
 
   setAppSecDispatchContext(input, { appliedFilters: filters });
@@ -788,7 +799,9 @@ export function buildExploreListBody(input: Record<string, unknown>, config: Pat
       ? ["assetType"]
       : scope === "SPAN"
         ? ["spanKind"]
-        : ["apiId", "apiName", "threatCategory", "eventStatus"];
+        : scope === "DETECTION_EVENT"
+          ? ["fraudPolicyId", "fraudPolicyName", "fraudCategory", "environment"]
+          : ["apiId", "apiName", "threatCategory", "eventStatus"];
   const groupByFields = explicitGroupBy.length > 0 ? explicitGroupBy : defaultGroupBy;
   return hqlBody(input, buildExploreHql({ scope, groupByFields, startMs, endMs, filterBy: filters, limit, offset }));
 }

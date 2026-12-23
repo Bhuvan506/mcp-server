@@ -512,6 +512,40 @@ describe("AppSec tools over HQL", () => {
       assert.equal(result.total, 2);
     });
 
+    it("explores fraud detection events with API and time filters", async () => {
+      const { result, hql } = await dispatch(
+        "appsec_security_event",
+        "list",
+        { ...WINDOW, scope: "DETECTION_EVENT", api_id: "api-1" },
+        () => rows(["policy-1", "Credential Stuffing", "CREDENTIAL_STUFFING", "prod", 7, 2]),
+      );
+      assertIncludes(
+        hql,
+        `find event "traceable:fraud_detection_events" | filter detection_time_ms >= ${START}, detection_time_ms < ${END}`,
+        "target in ['api-1']",
+        "target_type = 'API'",
+        "group_by fraud_policy_id, fraud_policy_name, fraud_category, environment",
+      );
+      assert.deepEqual(result.items, [
+        {
+          fraudPolicyId: "policy-1",
+          fraudPolicyName: "Credential Stuffing",
+          fraudCategory: "CREDENTIAL_STUFFING",
+          environment: "prod",
+          count_id: 7,
+        },
+      ]);
+      assert.equal(result.scope, "DETECTION_EVENT");
+      assert.equal(result.total, 2);
+    });
+
+    it("rejects filters that detection events do not have", async () => {
+      await assert.rejects(
+        dispatch("appsec_security_event", "list", { scope: "DETECTION_EVENT", service_name: "svc" }),
+        /service_name is not supported for DETECTION_EVENT scope/,
+      );
+    });
+
     it("uses the type that matches each scope", async () => {
       const protection = await dispatch("appsec_security_event", "list", {
         scope: "PROTECTION_SPAN",

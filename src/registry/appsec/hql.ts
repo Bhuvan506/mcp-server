@@ -488,6 +488,25 @@ const SPAN_EVENT_COLUMNS: Record<string, string> = {
   apiIsEncrypted: "is_api_encrypted",
 };
 
+const DETECTION_EVENT_COLUMNS: Record<string, string> = {
+  id: "detection_event_id",
+  type: "fraud_category",
+  name: "fraud_policy_name",
+  timestamp: "detection_time_millis",
+  policyId: "fraud_policy_id",
+  policyName: "fraud_policy_name",
+  policyDescription: "fraud_policy_description",
+  ruleId: "fraud_rule_id",
+  apiId: "target",
+  apiName: "primary_entity_name",
+  endpointType: "target_type",
+  entityId: "primary_entity_id",
+  entityName: "primary_entity_name",
+  entityType: "primary_entity_type",
+  securityScore: "fraud_risk_score",
+  securityScoreCategory: "fraud_risk_severity",
+};
+
 function mappedColumn(columns: Record<string, string>) {
   return (key: string) => columns[key] ?? snakeCase(key);
 }
@@ -508,6 +527,11 @@ const EXPLORE_SOURCES: Record<string, ExploreSource> = {
     column: mappedColumn(SPAN_EVENT_COLUMNS),
     timeRange: (start, end) =>
       timeRange("start_time_millis_ts", start, end, "timestamp"),
+  },
+  DETECTION_EVENT: {
+    find: `find event "traceable:fraud_detection_events"`,
+    column: mappedColumn(DETECTION_EVENT_COLUMNS),
+    timeRange: (start, end) => timeRange("detection_time_ms", start, end),
   },
   APPLICATION_ASSET: {
     find: `find entity "${ENTITY_TYPES.APPLICATION_ASSET}"`,
